@@ -192,6 +192,15 @@
       enableProxy: () => {},
       toggleOrientation: () => {
         if (!playerState) return;
+        const isDesktop = !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (isDesktop) {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          } else if (overlay.requestFullscreen) {
+            overlay.requestFullscreen().catch(() => {});
+          }
+          return;
+        }
         if (!document.fullscreenElement && overlay.requestFullscreen) {
           overlay.requestFullscreen().catch(() => {});
         }
@@ -211,6 +220,9 @@
 
     overlay.hidden = false;
     document.body.classList.add('pwa-playing');
+    frame.onload = () => {
+      try { frame.focus(); frame.contentWindow?.focus(); } catch (e) {}
+    };
     frame.src = '/player.html?pwa=1';
     if (overlay.requestFullscreen) {
       overlay.requestFullscreen().catch(() => {});

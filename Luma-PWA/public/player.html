@@ -16,6 +16,8 @@
     position: relative; width: 100%; height: 100%;
     background: #000; overflow: hidden;
   }
+  .stage.cursor-hidden,
+  .stage.cursor-hidden * { cursor: none !important; }
   video {
     position: absolute; inset: 0; width: 100%; height: 100%;
     background: #000; object-fit: contain;
@@ -86,7 +88,12 @@
     cursor: pointer; border-radius: 6px;
     transition: opacity .14s ease, transform .1s ease, background .14s ease;
   }
-  .hud.hidden button, .hud.hidden .seek-wrap { pointer-events: none; }
+  .hud.hidden button,
+  .hud.hidden .seek-wrap,
+  .hud.hidden .top-bar,
+  .hud.hidden .bottom-bar,
+  .hud.hidden .center-controls { pointer-events: none; }
+  .hud button:hover { background: rgba(255,255,255,0.14); }
   .hud button:active { opacity: 0.72; transform: scale(0.93); }
   .hud svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 
@@ -94,6 +101,7 @@
   .top-bar {
     display: flex; align-items: center; gap: 10px;
     padding: max(12px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+    pointer-events: auto;
   }
   .icon-btn { width: 40px; height: 40px; padding: 0; border-radius: 50%; }
   .title-box { flex: 1; min-width: 0; text-align: center; padding: 0 8px; }
@@ -127,6 +135,7 @@
   /* Bottom bar */
   .bottom-bar {
     padding: 6px max(18px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    pointer-events: auto;
   }
   .time-row {
     display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
@@ -184,10 +193,12 @@
     gap: 6px; white-space: nowrap;
   }
   .pill-btn svg { width: 19px; height: 19px; }
+  .pill-btn:hover { background: rgba(255,255,255,0.14) !important; }
   .pill-btn.accent-pill {
     background: #ffffff !important; color: #000000 !important;
     padding: 6px 12px; font-weight: 700;
   }
+  .pill-btn.accent-pill:hover { background: #e6e6e6 !important; }
   .pill-btn[hidden] { display: none; }
 
   /* Lock screen overlay */
@@ -499,19 +510,24 @@ function showToast(msg) {
   toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1700);
 }
 
+let hudHovering = false;
+const stageEl = document.getElementById('stage');
+
 function showHud(autoHide = true) {
   hudVisible = true;
   hud.classList.remove('hidden');
+  stageEl.classList.remove('cursor-hidden');
   clearTimeout(hudTimer);
-  if (autoHide && !video.paused && !dragging && sheetBackdrop.hidden) {
-    hudTimer = setTimeout(hideHud, 3600);
+  if (autoHide && !video.paused && !dragging && !hudHovering && sheetBackdrop.hidden) {
+    hudTimer = setTimeout(hideHud, 3200);
   }
 }
 
 function hideHud() {
-  if (dragging || !sheetBackdrop.hidden) return;
+  if (dragging || hudHovering || !sheetBackdrop.hidden) return;
   hudVisible = false;
   hud.classList.add('hidden');
+  if (!video.paused) stageEl.classList.add('cursor-hidden');
   clearTimeout(hudTimer);
 }
 
@@ -563,12 +579,72 @@ function updateProgressUi() {
   }
 }
 
-/* Touch: single-tap HUD toggle & double-tap +-10s seek */
+/* Touch & Desktop Mouse interaction */
 let lastTapTime = 0;
 let lastTapSide = '';
 let tapTimer = 0;
+let lastMouseMoveAt = 0;
+
+function toggleFullscreenSafe() {
+  try {
+    const doc = window.parent && window.parent !== window ? window.parent.document : document;
+    const target = window.parent && window.parent !== window
+      ? (doc.getElementById('pwa-player-overlay') || doc.documentElement)
+      : stageEl;
+    if (doc.fullscreenElement) doc.exitFullscreen?.().catch?.(() => {});
+    else target.requestFullscreen?.().catch?.(() => {});
+  } catch (e) {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch?.(() => {});
+    else stageEl.requestFullscreen?.().catch?.(() => {});
+  }
+}
+
+stageEl.addEventListener('pointermove', ev => {
+  if (locked || ev.pointerType !== 'mouse') return;
+  const now = Date.now();
+  if (now - lastMouseMoveAt < 120 && hudVisible) return;
+  lastMouseMoveAt = now;
+  showHud(true);
+});
+
+stageEl.addEventListener('pointerleave', ev => {
+  if (ev.pointerType !== 'mouse') return;
+  hudHovering = false;
+  if (!video.paused && !dragging && sheetBackdrop.hidden) {
+    clearTimeout(hudTimer);
+    hudTimer = setTimeout(hideHud, 900);
+  }
+});
+
+for (const zone of hud.querySelectorAll('.top-bar, .bottom-bar, .center-controls button')) {
+  zone.addEventListener('pointerenter', ev => {
+    if (ev.pointerType !== 'mouse') return;
+    hudHovering = true;
+    showHud(false);
+  });
+  zone.addEventListener('pointerleave', ev => {
+    if (ev.pointerType !== 'mouse') return;
+    hudHovering = false;
+    showHud(true);
+  });
+}
+
 touchLayer.addEventListener('pointerup', ev => {
   if (locked) return;
+  if (ev.pointerType === 'mouse') {
+    if (ev.button !== 0) return;
+    clearTimeout(tapTimer);
+    if (ev.detail >= 2) {
+      toggleFullscreenSafe();
+      showHud(true);
+      return;
+    }
+    tapTimer = setTimeout(() => {
+      togglePlay();
+      showHud(true);
+    }, 180);
+    return;
+  }
   const rect = touchLayer.getBoundingClientRect();
   const x = (ev.clientX - rect.left) / rect.width;
   const side = x < 0.35 ? 'left' : x > 0.65 ? 'right' : 'mid';
@@ -586,6 +662,50 @@ touchLayer.addEventListener('pointerup', ev => {
     if (hudVisible) hideHud();
     else showHud(true);
   }, 240);
+});
+
+/* Desktop Keyboard Shortcuts (Netflix-style) */
+window.addEventListener('keydown', ev => {
+  if (locked) return;
+  if (ev.key === 'Escape') {
+    if (!sheetBackdrop.hidden) { closeSheet(); ev.preventDefault(); }
+    else { report(video.ended); window.LumaPlayer?.close?.(); ev.preventDefault(); }
+    return;
+  }
+  if (!sheetBackdrop.hidden) return;
+  if (ev.key === ' ' || ev.key === 'k' || ev.key === 'K') {
+    ev.preventDefault();
+    togglePlay();
+    showHud(true);
+  } else if (ev.key === 'ArrowLeft' || ev.key === 'j' || ev.key === 'J') {
+    ev.preventDefault();
+    seekBy(-10);
+    showHud(true);
+  } else if (ev.key === 'ArrowRight' || ev.key === 'l' || ev.key === 'L') {
+    ev.preventDefault();
+    seekBy(10);
+    showHud(true);
+  } else if (ev.key === 'f' || ev.key === 'F') {
+    ev.preventDefault();
+    toggleFullscreenSafe();
+    showHud(true);
+  } else if (ev.key === 'm' || ev.key === 'M') {
+    ev.preventDefault();
+    video.muted = !video.muted;
+    showToast(video.muted ? 'Audio disattivato' : 'Audio attivo');
+    showHud(true);
+  } else if (ev.key === 'ArrowUp') {
+    ev.preventDefault();
+    video.muted = false;
+    video.volume = Math.min(1, Math.round((video.volume + 0.1) * 10) / 10);
+    showToast(`Volume ${Math.round(video.volume * 100)}%`);
+    showHud(true);
+  } else if (ev.key === 'ArrowDown') {
+    ev.preventDefault();
+    video.volume = Math.max(0, Math.round((video.volume - 0.1) * 10) / 10);
+    showToast(`Volume ${Math.round(video.volume * 100)}%`);
+    showHud(true);
+  }
 });
 
 /* Seek bar scrubbing */
