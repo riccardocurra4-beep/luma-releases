@@ -3,10 +3,11 @@
 const http = require('http');
 const https = require('https');
 const net = require('net');
+const zlib = require('zlib');
 const { URL } = require('url');
 
 const DEFAULT_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
-const MAX_PAGE_BYTES = 1_500_000;
+const MAX_PAGE_BYTES = 8_000_000;
 
 // In-memory per-host cookie jar (for multi-request Inertia/site sessions)
 const cookieJar = new Map();
@@ -134,6 +135,7 @@ async function fetchSitePage({ address, archive = false, referer = '', inertiaVe
     const headers = {
       'User-Agent': DEFAULT_UA,
       'Accept-Language': 'it-IT,it;q=0.9,en-US;q=0.8,en;q=0.7',
+      'Accept-Encoding': 'gzip, deflate, br',
       'Accept': archive
         ? 'application/json, text/plain, */*'
         : 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8'
@@ -184,11 +186,19 @@ async function fetchSitePage({ address, archive = false, referer = '', inertiaVe
     }
 
     try {
-      const buf = await readStreamLimited(res, MAX_PAGE_BYTES);
+      let stream = res;
+      const enc = String(res.headers['content-encoding'] || '').trim().toLowerCase();
+      if (enc === 'gzip') stream = res.pipe(zlib.createGunzip());
+      else if (enc === 'deflate') stream = res.pipe(zlib.createInflate());
+      else if (enc === 'br' && typeof zlib.createBrotliDecompress === 'function') {
+        stream = res.pipe(zlib.createBrotliDecompress());
+      }
+      const buf = await readStreamLimited(stream, MAX_PAGE_BYTES);
       return { resolvedUrl: current.href, body: buf.toString('utf8'), error: '', direct: false, code, retryAfter: 0 };
     } catch (err) {
+      res.destroy();
       if (err.message === 'LIMIT_EXCEEDED') {
-        return { resolvedUrl: current.href, body: '', error: 'La pagina supera il limite di 1,5 MB.', direct: false, code, retryAfter: 0 };
+        return { resolvedUrl: current.href, body: '', error: 'La pagina supera il limite di 8 MB.', direct: false, code, retryAfter: 0 };
       }
       return { resolvedUrl: '', body: '', error: 'Errore nella lettura della risposta.', direct: false, code: 0, retryAfter: 0 };
     }
