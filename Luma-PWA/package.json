@@ -1,0 +1,12 @@
+{
+  "name": "luma-pwa",
+  "version": "1.25.0",
+  "description": "Luma Streaming PWA in stile Netflix (iOS, Android, Desktop)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

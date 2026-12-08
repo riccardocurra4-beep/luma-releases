@@ -1,0 +1,128 @@
+:root {
+  color-scheme: dark;
+  --nf-bg: #000000;
+  --nf-surface: #141414;
+  --nf-surface-2: #1f1f1f;
+  --nf-surface-3: #2a2a2a;
+  --nf-red: #e50914;
+  --nf-red-dark: #b20710;
+  --nf-green: #46d369;
+  --nf-text: #ffffff;
+  --nf-text-dim: #b3b3b3;
+  --nf-text-muted: #808080;
+  --nf-border: rgba(255, 255, 255, 0.14);
+  font: 15px -apple-system, BlinkMacSystemFont, "Netflix Sans", "Helvetica Neue", Roboto, "Segoe UI", Arial, sans-serif;
+  background: var(--nf-bg);
+  color: var(--nf-text);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--nf-bg);
+  color: var(--nf-text);
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  border-radius: 4px;
+  padding: 10px 16px;
+  background: var(--nf-surface-3);
+  color: var(--nf-text);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--nf-red);
+  outline-offset: 2px;
+}
+
+input, select {
+  width: 100%;
+  border: 1px solid #3a3a3a;
+  background: #2b2b2b;
+  color: var(--nf-text);
+  border-radius: 4px;
+  padding: 12px 13px;
+}
+
+input::placeholder {
+  color: #8c8c8c;
+}
+
+dialog {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  background: var(--nf-surface);
+  color: var(--nf-text);
+  width: min(92vw, 440px);
+  padding: 22px 20px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.84);
+}
+
+label {
+  display: block;
+  margin: 14px 0;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: #d4d4d4;
+}
+
+label input, label select {
+  margin-top: 6px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+#player {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+  overflow: auto;
+}
+
+.playerbody {
+  max-width: 960px;
+  margin: auto;
+  padding: 16px;
+}
+
+video {
+  width: 100%;
+  max-height: 72vh;
+  background: #000;
+}

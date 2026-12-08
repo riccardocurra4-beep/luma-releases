@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; media-src 'self' https: blob:; connect-src 'self'; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Luma">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icons/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<title>Luma</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="cinema.css">
+</head>
+<body>
+<header id="app-header">
+  <div class="header-left">
+    <button id="brand-home" class="brand-btn" type="button" aria-label="Home Luma">
+      <svg class="brand-monogram" viewBox="0 0 28 36" aria-hidden="true">
+        <path fill="#B20710" d="M4 2h8.2v24.4H24V34H4z"/>
+        <path fill="#E50914" d="M4 2h8.2v32H4z"/>
+        <path fill="#E50914" d="M12.2 26.4H24V34H12.2z"/>
+        <path fill="rgba(0,0,0,0.28)" d="M12.2 26.4l3 7.6h-3z"/>
+      </svg>
+      <span class="brand-label" id="header-title">Per te</span>
+    </button>
+  </div>
+  <div class="header-actions">
+    <button id="header-refresh" class="nf-icon-btn" type="button" title="Aggiorna catalogo" aria-label="Aggiorna catalogo" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+    </button>
+    <button id="header-search-btn" class="nf-icon-btn" type="button" title="Cerca" aria-label="Cerca">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    </button>
+    <button id="site-open" class="nf-profile-btn" type="button" title="Cataloghi e siti" aria-label="Cataloghi e siti">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+    </button>
+  </div>
+</header>
+
+<div id="search-panel" class="search-panel" hidden>
+  <div class="search-panel-row">
+    <button id="search-back" class="nf-icon-btn" type="button" aria-label="Chiudi ricerca">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+    </button>
+    <div class="search-bar">
+      <svg class="search-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <input id="search" type="search" aria-label="Cerca nel catalogo" placeholder="Cerca serie TV, film, anime…">
+      <button id="search-clear" class="search-clear" type="button" aria-label="Pulisci ricerca" hidden>✕</button>
+      <button id="site-search-btn" class="search-online" type="button" hidden>Online</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div id="pwa-install-banner" class="pwa-install-banner" hidden>
+    <div class="pwa-install-info">
+      <strong>Installa Luma</strong>
+      <span id="pwa-install-text">Aggiungi Luma alla schermata Home.</span>
+    </div>
+    <div class="pwa-install-actions">
+      <button id="pwa-install-go" class="accent" type="button">Installa</button>
+      <button id="pwa-install-close" class="update-x" type="button" aria-label="Chiudi">✕</button>
+    </div>
+  </div>
+
+  <div id="update-banner" class="update-banner" hidden>
+    <div class="update-row">
+      <div class="update-info">
+        <strong id="update-title">Aggiornamento disponibile</strong>
+        <span id="update-notes"></span>
+      </div>
+      <div class="update-actions">
+        <button id="update-go" class="accent" type="button">Aggiorna</button>
+        <button id="update-dismiss" class="update-x" type="button" aria-label="Chiudi">✕</button>
+      </div>
+    </div>
+    <div id="update-prog-wrap" class="sync-track" hidden><div id="update-prog-fill" class="sync-fill"></div></div>
+  </div>
+
+  <section id="onboarding" class="onboarding" hidden>
+    <div class="onboarding-card">
+      <div class="onboarding-wordmark">LUMA</div>
+      <h1>Film, serie TV e anime senza limiti.</h1>
+      <p>Collega un sito per sfogliare tutto il catalogo con copertine, stagioni, episodi e streaming immediato.</p>
+      <button id="onboarding-add" class="accent onboarding-cta" type="button">Inizia · Collega catalogo</button>
+    </div>
+  </section>
+
+  <nav id="main-nav" class="category-pills" aria-label="Categorie" hidden>
+    <button id="nav-reset" class="pill-close" data-tab="all" type="button" aria-label="Torna a Home" hidden>✕</button>
+    <button data-tab="series" type="button">Serie TV</button>
+    <button data-tab="movies" type="button">Film</button>
+    <button data-tab="anime" type="button">Anime</button>
+    <button data-tab="fav" type="button">La mia lista</button>
+    <button data-tab="resume" type="button">Riprendi</button>
+  </nav>
+
+  <section class="hero-stage" id="hero" hidden>
+    <div class="hero-ambient" id="hero-ambient" aria-hidden="true"></div>
+    <div class="hero-billboard" id="hero-billboard">
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-top-tag">
+        <svg class="mini-l" viewBox="0 0 28 36" aria-hidden="true">
+          <path fill="#B20710" d="M4 2h8.2v24.4H24V34H4z"/>
+          <path fill="#E50914" d="M4 2h8.2v32H4z"/>
+          <path fill="#E50914" d="M12.2 26.4H24V34H12.2z"/>
+        </svg>
+        <span id="hero-type-label">SERIE</span>
+      </div>
+      <div class="hero-content">
+        <div class="hero-top10" id="hero-top10" hidden>
+          <span class="top10-box"><span>TOP</span><strong>10</strong></span>
+          <span id="hero-top10-text">N. 1 oggi</span>
+        </div>
+        <h1 id="hero-title"></h1>
+        <div class="hero-meta-line" id="hero-meta"></div>
+        <p id="hero-desc" class="hero-desc"></p>
+        <div class="hero-actions">
+          <button class="btn-white" id="featured" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l15 8-15 8V4z"/></svg>
+            <span>Riproduci</span>
+          </button>
+          <button class="btn-nf-dark" id="featured-fav" type="button">
+            <svg id="featured-fav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            <span id="featured-fav-label">La mia lista</span>
+          </button>
+          <button class="btn-nf-icon" id="featured-info" type="button" aria-label="Dettagli">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="hero-dots" id="hero-dots" hidden></div>
+  </section>
+
+  <section id="library" class="library" hidden>
+    <div class="sort-bar" id="sort-bar" hidden>
+      <button data-sort="popular" type="button" aria-pressed="true">Popolari</button>
+      <button data-sort="rating" type="button" aria-pressed="false">Più votati</button>
+      <button data-sort="recent" type="button" aria-pressed="false">Più recenti</button>
+      <button data-sort="az" type="button" aria-pressed="false">A–Z</button>
+    </div>
+
+    <p id="search-status" role="status" hidden></p>
+
+    <div id="sync-bar" class="sync-bar" hidden>
+      <div class="sync-top">
+        <span id="sync-label"></span>
+      </div>
+      <div class="sync-track"><div id="sync-fill" class="sync-fill"></div></div>
+    </div>
+
+    <div id="refresh-banner" class="refresh-banner" hidden>
+      <span>Aggiorna il catalogo per completare copertine e titoli.</span>
+      <button id="refresh-catalog" class="accent" type="button">Aggiorna</button>
+    </div>
+
+    <section id="continue-section" hidden>
+      <h2 class="rail-heading">Continua a guardare</h2>
+      <div class="rail continue-rail" id="continue-grid"></div>
+    </section>
+
+    <h2 id="heading" class="rail-heading"></h2>
+    <p id="catalog-progress" role="status" hidden></p>
+    <div class="rail" id="grid"></div>
+    <div id="site-collections"></div>
+    <p id="empty"></p>
+  </section>
+</main>
+
+<nav id="bottom-nav" class="bottom-nav" aria-label="Navigazione principale" hidden>
+  <button type="button" class="bnav-btn" data-bnav="all" aria-pressed="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    <span>Home</span>
+  </button>
+  <button type="button" class="bnav-btn" data-bnav="search" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+    <span>Cerca</span>
+  </button>
+  <button type="button" class="bnav-btn" data-bnav="resume" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z"/></svg>
+    <span>Riprendi</span>
+  </button>
+  <button type="button" class="bnav-btn" data-bnav="fav" aria-pressed="false">
+    <span class="bnav-avatar" aria-hidden="true">L</span>
+    <span>Il mio Luma</span>
+  </button>
+</nav>
+
+<dialog id="detail-dialog" class="detail-dialog">
+  <div class="detail-shell">
+    <div class="detail-hero" id="detail-hero">
+      <button id="detail-close" class="detail-close" type="button" aria-label="Chiudi">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+      <button id="detail-hero-play" class="detail-hero-play" type="button" aria-label="Riproduci anteprima">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+    </div>
+    <div class="detail-body">
+      <div class="detail-brand-row">
+        <svg class="mini-l" viewBox="0 0 28 36" aria-hidden="true">
+          <path fill="#B20710" d="M4 2h8.2v24.4H24V34H4z"/>
+          <path fill="#E50914" d="M4 2h8.2v32H4z"/>
+          <path fill="#E50914" d="M12.2 26.4H24V34H12.2z"/>
+        </svg>
+        <span class="detail-badge" id="detail-badge"></span>
+      </div>
+      <h2 id="detail-title" class="detail-title"></h2>
+      <div class="detail-meta" id="detail-meta"></div>
+
+      <div class="detail-actions">
+        <button id="detail-play" class="btn-white detail-play-btn" type="button">▶ Riproduci</button>
+      </div>
+      <p id="detail-status" class="detail-status" role="status" hidden></p>
+      <p id="detail-plot" class="detail-plot"></p>
+
+      <div class="detail-icon-bar">
+        <button id="detail-fav" class="detail-icon-action" type="button">
+          <svg id="detail-fav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          <span id="detail-fav-text">La mia lista</span>
+        </button>
+        <button id="detail-like" class="detail-icon-action" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+          <span id="detail-like-text">Valuta</span>
+        </button>
+        <button id="detail-share" class="detail-icon-action" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          <span>Condividi</span>
+        </button>
+      </div>
+
+      <div class="detail-tabs" id="detail-tabs" hidden>
+        <button type="button" class="detail-tab active" id="dtab-episodes" data-dtab="episodes">Episodi</button>
+        <button type="button" class="detail-tab" id="dtab-related" data-dtab="related">Altri titoli simili</button>
+      </div>
+
+      <section id="detail-episodes-section" class="episodes-section" hidden>
+        <div class="episodes-header">
+          <div class="episodes-controls">
+            <select id="season-select" aria-label="Seleziona stagione o intervallo"></select>
+            <button id="anime-lang-toggle" class="lang-toggle" type="button" hidden>Sub ITA</button>
+          </div>
+        </div>
+        <div id="episode-list" class="episode-list"></div>
+      </section>
+      <section id="detail-related-section" class="related-section" hidden>
+        <h3 id="detail-related-heading">Altri titoli simili</h3>
+        <div id="detail-related-rail" class="related-grid"></div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="formDialog">
+  <form id="form">
+    <small class="dialog-kicker">LINK DIRETTO</small>
+    <h2>Aggiungi video</h2>
+    <label>Titolo<input name="title" maxlength="100" required></label>
+    <label>Tipo<select name="kind"><option>Film</option><option>Episodio</option></select></label>
+    <label>Link diretto al video<input name="url" type="url" required placeholder="https://…/video.mp4"></label>
+    <div class="actions">
+      <button type="button" id="cancel">Annulla</button>
+      <button class="accent">Salva</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="player">
+  <div class="playerbody">
+    <button id="close" type="button">← Chiudi</button>
+    <h2 id="playing"></h2>
+    <video controls playsinline preload="metadata"></video>
+    <p role="status" id="message"></p>
+  </div>
+</dialog>
+
+<dialog id="site-dialog">
+  <form id="site-form">
+    <div class="dialog-brand-top">
+      <span class="dialog-wordmark">LUMA</span>
+      <span class="dialog-kicker">CATALOGHI</span>
+    </div>
+    <h2>Collega un sito</h2>
+    <div id="connected-sites" class="connected-sites" hidden></div>
+    <label>Indirizzo del sito<input name="address" type="text" inputmode="url" required placeholder="https://esempio.it"></label>
+    <div class="actions site-actions">
+      <button type="button" id="add-direct-link" class="btn-subtle">Link video diretto</button>
+      <span class="spacer"></span>
+      <button type="button" id="site-close">Chiudi</button>
+      <button id="site-submit" class="accent">Collega</button>
+    </div>
+  </form>
+  <p id="site-status" role="status"></p>
+  <button type="button" id="site-save-all" hidden>Salva tutti nel catalogo</button>
+  <button type="button" id="site-stop" hidden>Ferma l’importazione</button>
+  <div id="site-results"></div>
+  <div class="dialog-version-row">
+    <span id="app-version-label">Luma</span>
+    <button type="button" id="check-update-btn" class="btn-subtle">Cerca aggiornamenti</button>
+  </div>
+  <p id="update-check-msg" class="update-check-msg" hidden></p>
+</dialog>
+
+<div id="pwa-player-overlay" class="pwa-player-overlay" hidden>
+  <iframe id="pwa-player-frame" title="Luma Player" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+</div>
+
+<script src="pwa-bridge.js"></script>
+<script src="catalog-storage.js"></script>
+<script src="app.js"></script>
+<script src="catalog-adapter.js"></script>
+<script src="site-catalog.js"></script>
+</body>
+</html>
